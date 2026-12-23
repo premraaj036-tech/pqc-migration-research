@@ -1,0 +1,11 @@
+{
+  "device_label": "laptop-wsl",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "machine": "x86_64",
+  "processor": "",
+  "python": "3.14.4",
+  "liboqs": "0.17.0",
+  "liboqs_python": "0.17.0",
+  "iterations": 500,
+  "rsa_keygen_iterations": 10
+}

@@ -1,0 +1,4 @@
+CPU(s):                               12
+Model name:                           12th Gen Intel(R) Core(TM) i5-12450H
+               total        used        free      shared  buff/cache   available
+Mem:           7.6Gi       571Mi       7.0Gi       3.6Mi       225Mi       7.0Gi
