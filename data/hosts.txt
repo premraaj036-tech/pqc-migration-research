@@ -1,0 +1,2 @@
+# one host per line: host,category
+# example: example.com,general
