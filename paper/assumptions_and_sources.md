@@ -1,11 +1,19 @@
 # Model assumptions and sources
 
-The scanner scores each host with Mosca's inequality: a host is rated **HIGH** when
-**X + Y > Z**, where
+The scanner (v4) looks at two different things for every host, because they are two different risks.
 
-- **X** = years the data must stay confidential (shelf life)
-- **Y** = years the organisation needs to migrate to post-quantum cryptography
-- **Z** = years until a cryptographically relevant quantum computer (CRQC) exists
+| Risk | What is examined | Rule | Why |
+|---|---|---|---|
+| **Confidentiality** (harvest now, decrypt later) | The key-exchange group the server negotiates (one TLS 1.3 handshake with `openssl s_client`, offering X25519MLKEM768 first and classical groups as fallback) | HIGH if **X + Y > Z**, unless a hybrid post-quantum group was negotiated (then MITIGATED) | Recorded traffic can be decrypted later, so the data shelf life X counts |
+| **Authentication** (forged certificates) | The public key in the server certificate (RSA/ECC) | HIGH if **Y > Z** (X = 0) | A certificate can only be forged once a quantum computer exists. Nothing recorded today is exposed afterwards, so there is no shelf life. The question is whether migration finishes before Z |
+
+Both use the same cut-offs: margin > 0 is HIGH, margin > -3 is MEDIUM, otherwise LOW. A host's overall
+rating is the worse of the two. Treating certificate keys with X = 0 is a modelling choice made in this project
+(version 3 of the scanner applied X to the certificate key, which overstated the risk of certificates). Check it
+against the literature before submission.
+
+In both rules **X** = years the data must stay confidential, **Y** = years the organisation needs to migrate to
+post-quantum cryptography, **Z** = years until a cryptographically relevant quantum computer (CRQC) exists.
 
 Mosca's inequality is from M. Mosca, "Cybersecurity in an era with quantum computers: will we be ready?"
 (IACR ePrint 2015/1075; verify the exact citation before use).
@@ -108,9 +116,9 @@ Sources
 
 1. Risk labels depend on assumed X and Y per category, not on measured properties of each site.
    Two hosts with the same RSA-2048 certificate get different ratings if their categories differ.
-2. The scanner reads the **certificate** key (authentication). Harvest-now-decrypt-later risk comes from
-   the **key exchange**, which the current scanner does not measure. A site can have an RSA certificate and
-   already use hybrid post-quantum key exchange, or the reverse.
+2. The key-exchange probe is one handshake per host from one network location and one client. A server may
+   negotiate differently for other clients (browsers, other networks), and TLS 1.2-only servers are treated as
+   classical. A site that supports hybrid key exchange only on some endpoints will be missed.
 3. The sample is a hand-picked set of public hosts, not a random sample of the internet.
 4. Category thresholds are cut at margin > 0 (HIGH), > -3 (MEDIUM), otherwise LOW. The -3 cut-off is arbitrary.
 5. Several sources are vendor reports or secondary summaries (see status column). Replace them with primary

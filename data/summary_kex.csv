@@ -1,0 +1,6 @@
+kex_group,hosts,share_pct
+X25519MLKEM768,27,51.9
+X25519,12,23.1
+not_negotiated,7,13.5
+ECDH-prime256v1,5,9.6
+ECDH-secp384r1,1,1.9
