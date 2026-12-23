@@ -1,8 +1,12 @@
 host,port,category,tls_version,cipher,key_algorithm,key_size_or_curve,signature_hash,cert_expires_in_days,quantum_vulnerable,X_shelf_life,Y_migration,Z_quantum_arrival,mosca_margin,risk,error
+www.nic.in,443,government,TLSv1.3,TLS_AES_256_GCM_SHA384,RSA,2048,sha256,83,True,25,5,10,20,HIGH,
+www.india.gov.in,443,government,TLSv1.3,TLS_AES_128_GCM_SHA256,ECC,secp256r1,sha384,79,True,25,5,10,20,HIGH,
 mygov.in,443,government,TLSv1.3,TLS_AES_256_GCM_SHA384,RSA,2048,sha256,6,True,25,5,10,20,HIGH,
+www.incometax.gov.in,443,government,TLSv1.3,TLS_AES_256_GCM_SHA384,ECC,secp256r1,sha384,147,True,25,5,10,20,HIGH,
 digilocker.gov.in,443,government,TLSv1.3,TLS_AES_128_GCM_SHA256,RSA,2048,sha256,58,True,25,5,10,20,HIGH,
 irctc.co.in,443,government,TLSv1.3,TLS_AES_128_GCM_SHA256,RSA,2048,sha384,176,True,25,5,10,20,HIGH,
 sebi.gov.in,443,government,TLSv1.3,TLS_AES_256_GCM_SHA384,RSA,2048,sha256,23,True,25,5,10,20,HIGH,
+www.isro.gov.in,443,government,TLSv1.3,TLS_AES_256_GCM_SHA384,ECC,secp256r1,sha384,38,True,25,5,10,20,HIGH,
 cert-in.org.in,443,government,TLSv1.3,TLS_AES_256_GCM_SHA384,RSA,2048,sha256,135,True,25,5,10,20,HIGH,
 nist.gov,443,government,TLSv1.3,TLS_AES_256_GCM_SHA384,ECC,secp256r1,sha384,59,True,25,5,10,20,HIGH,
 cisa.gov,443,government,TLSv1.3,TLS_AES_256_GCM_SHA384,ECC,secp256r1,sha384,70,True,25,5,10,20,HIGH,
@@ -20,7 +24,6 @@ sbi.co.in,443,banking,TLSv1.3,TLS_AES_128_GCM_SHA256,RSA,2048,sha256,8,True,10,4
 hdfcbank.com,443,banking,TLSv1.3,TLS_AES_256_GCM_SHA384,RSA,2048,sha256,23,True,10,4,10,4,HIGH,
 icicibank.com,443,banking,TLSv1.3,TLS_AES_256_GCM_SHA384,RSA,2048,sha256,177,True,10,4,10,4,HIGH,
 axisbank.com,443,banking,TLSv1.3,TLS_AES_256_GCM_SHA384,RSA,2048,sha256,23,True,10,4,10,4,HIGH,
-kotak.com,443,banking,TLSv1.2,ECDHE-RSA-AES128-GCM-SHA256,RSA,2048,sha256,127,True,10,4,10,4,HIGH,
 bankofbaroda.in,443,banking,TLSv1.3,TLS_AES_256_GCM_SHA384,RSA,2048,sha256,17,True,10,4,10,4,HIGH,
 canarabank.com,443,banking,TLSv1.3,TLS_AES_128_GCM_SHA256,RSA,2048,sha256,113,True,10,4,10,4,HIGH,
 pnbindia.in,443,banking,TLSv1.3,TLS_AES_128_GCM_SHA256,RSA,2048,sha384,177,True,10,4,10,4,HIGH,
@@ -34,21 +37,18 @@ zomato.com,443,ecommerce,TLSv1.3,TLS_AES_128_GCM_SHA256,RSA,2048,sha256,63,True,
 swiggy.com,443,ecommerce,TLSv1.2,ECDHE-RSA-AES128-GCM-SHA256,RSA,2048,sha256,96,True,5,3,10,-2,MEDIUM,
 ebay.com,443,ecommerce,TLSv1.3,TLS_AES_128_GCM_SHA256,RSA,2048,sha256,120,True,5,3,10,-2,MEDIUM,
 iitd.ac.in,443,general,TLSv1.3,TLS_AES_256_GCM_SHA384,RSA,2048,sha256,73,True,2,2,10,-6,LOW,
+www.iitm.ac.in,443,general,TLSv1.3,TLS_AES_256_GCM_SHA384,RSA,2048,sha256,144,True,2,2,10,-6,LOW,
 iisc.ac.in,443,general,TLSv1.3,TLS_AES_256_GCM_SHA384,RSA,2048,sha256,23,True,2,2,10,-6,LOW,
 mit.edu,443,general,TLSv1.2,ECDHE-RSA-AES256-GCM-SHA384,RSA,2048,sha256,99,True,2,2,10,-6,LOW,
 stanford.edu,443,general,TLSv1.2,ECDHE-RSA-AES128-GCM-SHA256,RSA,2048,sha256,157,True,2,2,10,-6,LOW,
 python.org,443,general,TLSv1.3,TLS_AES_128_GCM_SHA256,RSA,2048,sha256,53,True,2,2,10,-6,LOW,
-github.com,443,general,TLSv1.3,TLS_AES_128_GCM_SHA256,ECC,secp256r1,sha256,35,True,2,2,10,-6,LOW,
 wikipedia.org,443,general,TLSv1.3,TLS_AES_128_GCM_SHA256,ECC,secp256r1,sha384,70,True,2,2,10,-6,LOW,
 google.com,443,general,TLSv1.3,TLS_AES_256_GCM_SHA384,ECC,secp256r1,sha256,61,True,2,2,10,-6,LOW,
 cloudflare.com,443,general,TLSv1.3,TLS_AES_256_GCM_SHA384,ECC,secp256r1,sha256,40,True,2,2,10,-6,LOW,
 microsoft.com,443,general,TLSv1.3,TLS_AES_256_GCM_SHA384,RSA,2048,sha384,84,True,2,2,10,-6,LOW,
 mozilla.org,443,general,TLSv1.3,TLS_AES_256_GCM_SHA384,RSA,2048,sha256,42,True,2,2,10,-6,LOW,
 openssl.org,443,general,TLSv1.3,TLS_AES_256_GCM_SHA384,RSA,2048,sha256,62,True,2,2,10,-6,LOW,
-nic.in,443,government,,,,,,,,,,,,ERROR,gaierror: [Errno 11001] getaddrinfo failed
-india.gov.in,443,government,,,,,,,,,,,,ERROR,TimeoutError: timed out
-incometax.gov.in,443,government,,,,,,,,,,,,ERROR,gaierror: [Errno 11001] getaddrinfo failed
-uidai.gov.in,443,government,,,,,,,,,,,,ERROR,SSLError: [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] sslv3 alert handshake failure (_ssl.c:1006)
-isro.gov.in,443,government,,,,,,,,,,,,ERROR,gaierror: [Errno 11001] getaddrinfo failed
-iitb.ac.in,443,general,,,,,,,,,,,,ERROR,ConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host
-iitm.ac.in,443,general,,,,,,,,,,,,ERROR,gaierror: [Errno 11001] getaddrinfo failed
+kotak.com,443,banking,,,,,,,,,,,,ERROR,TimeoutError: timed out
+www.uidai.gov.in,443,government,,,,,,,,,,,,ERROR,SSLError: [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] sslv3 alert handshake failure (_ssl.c:1006)
+www.iitb.ac.in,443,general,,,,,,,,,,,,ERROR,ConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host
+github.com,443,general,,,,,,,,,,,,ERROR,TimeoutError: timed out
