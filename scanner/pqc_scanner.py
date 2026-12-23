@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-PQC Migration Readiness Scanner  (v4)
+PQC Migration Readiness Scanner  (v5)
 
 For every host the scanner looks at TWO different things, because they are two different risks:
 
@@ -150,35 +150,66 @@ def openssl_version():
         return None
 
 
-def probe_kex(host, port):
-    """
-    One TLS 1.3 handshake that offers hybrid post-quantum groups first and classical groups as
-    fallback. Returns {"kex_group": <negotiated group or status>, "tls13": True/False/None}.
-    """
-    cmd = [OPENSSL, "s_client", "-connect", f"{host}:{port}", "-servername", host,
-           "-tls1_3", "-groups", KEX_GROUPS, "-brief"]
-    text = ""
+def run_s_client(host, port, extra):
+    """Run one `openssl s_client` handshake. Returns its text output, or None on timeout."""
+    cmd = [OPENSSL, "s_client", "-connect", f"{host}:{port}", "-servername", host, "-brief"] + extra
     for _ in range(2):  # one retry on timeout
         try:
             p = subprocess.run(cmd, input=b"", capture_output=True, timeout=KEX_TIMEOUT)
-            text = (p.stdout + p.stderr).decode("utf-8", "replace")
-            break
+            return (p.stdout + p.stderr).decode("utf-8", "replace")
         except subprocess.TimeoutExpired:
-            text = "TIMEOUT"
-    if text == "TIMEOUT":
-        return {"kex_group": "probe_timeout", "tls13": None}
+            continue
+    return None
+
+
+def parse_group(text, version):
+    """Negotiated key-exchange group from s_client output, or None. version is 'TLSv1.3' or 'TLSv1.2'."""
+    if text is None or "CONNECTION ESTABLISHED" not in text or version not in text:
+        return None
     m = re.search(r"Negotiated TLS1\.3 group:\s*(\S+)", text)
     if m:
-        return {"kex_group": m.group(1), "tls13": True}
+        return m.group(1)
     # OpenSSL prints classical groups as "Peer Temp Key: X25519, 253 bits" or "ECDH, prime256v1, 256 bits"
     m = re.search(r"(?:Peer|Server) Temp Key:\s*(.+)", text)
-    if m and "TLSv1.3" in text:
+    if m:
         parts = [x.strip() for x in m.group(1).split(",")]
-        name = f"ECDH-{parts[1]}" if parts[0] == "ECDH" and len(parts) > 1 else parts[0]
-        return {"kex_group": name, "tls13": True}
-    if "CONNECTION ESTABLISHED" in text and "TLSv1.3" in text:
-        return {"kex_group": "unknown", "tls13": True}
-    return {"kex_group": "not_negotiated", "tls13": False}  # no TLS 1.3 (or handshake refused)
+        return f"ECDH-{parts[1]}" if parts[0] == "ECDH" and len(parts) > 1 else parts[0]
+    return "unknown"
+
+
+def probe_kex(host, port):
+    """
+    Find out which key exchange the server uses, and if it is not a TLS 1.3 handshake, why not.
+    Returns {"kex_group", "tls13", "kex_note"}.
+
+      1. TLS 1.3, offering hybrid post-quantum groups first and classical groups as fallback.
+      2. If that fails: TLS 1.3 with OpenSSL's default groups (server may reject our group list).
+      3. If that fails: TLS 1.2 (server may not support TLS 1.3 at all). With TLS 1.2 the key
+         exchange is ECDHE/DHE, or plain RSA key transport (no forward secrecy at all).
+      4. Otherwise: no handshake possible (blocked, unreachable, protocol mismatch).
+    """
+    text = run_s_client(host, port, ["-tls1_3", "-groups", KEX_GROUPS])
+    if text is None:
+        return {"kex_group": "probe_timeout", "tls13": None, "kex_note": "timeout"}
+    g = parse_group(text, "TLSv1.3")
+    if g:
+        return {"kex_group": g, "tls13": True, "kex_note": ""}
+
+    g = parse_group(run_s_client(host, port, ["-tls1_3"]), "TLSv1.3")
+    if g:
+        return {"kex_group": g, "tls13": True, "kex_note": "rejected the offered group list; works with default groups"}
+
+    text12 = run_s_client(host, port, ["-tls1_2"])
+    if text12 and "CONNECTION ESTABLISHED" in text12 and "TLSv1.2" in text12:
+        g12 = parse_group(text12, "TLSv1.2")
+        name = f"TLS1.2:{g12}" if g12 and g12 != "unknown" else "TLS1.2:RSA-key-transport"
+        note = "TLS 1.3 not supported"
+        if name.endswith("RSA-key-transport"):
+            note += "; RSA key transport = no forward secrecy"
+        return {"kex_group": name, "tls13": False, "kex_note": note}
+
+    return {"kex_group": "not_negotiated", "tls13": False,
+            "kex_note": "no TLS 1.3 or 1.2 handshake possible (blocked, refused or protocol mismatch)"}
 
 
 def is_hybrid(group):
@@ -249,6 +280,7 @@ def scan(target, z, scenario="baseline", do_kex=True):
                 "quantum_vulnerable": vulnerable,
                 "kex_group": kex["kex_group"] if kex else "not_probed",
                 "tls13": kex["tls13"] if kex else None,
+                "kex_note": kex["kex_note"] if kex else "",
                 "pq_hybrid": bool(kex and is_hybrid(kex["kex_group"])),
                 "Y_scenario": scenario,
                 "X_shelf_life": x,
@@ -267,7 +299,7 @@ FIELDS = [
     "host", "scanned_host", "port", "category", "asset_type", "attempts",
     "tls_version", "cipher", "key_algorithm", "key_size_or_curve",
     "signature_hash", "cert_expires_in_days", "quantum_vulnerable",
-    "kex_group", "tls13", "pq_hybrid",
+    "kex_group", "tls13", "kex_note", "pq_hybrid",
     "Y_scenario", "X_shelf_life", "Y_migration", "Z_quantum_arrival",
     "conf_margin", "conf_risk", "auth_margin", "auth_risk", "mosca_margin",
     "risk", "error",

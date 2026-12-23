@@ -1,0 +1,4 @@
+kex_note,hosts
+"TLS 1.3 works, classical group only",18
+TLS 1.3 not supported,6
+TLS 1.3 not supported; RSA key transport = no forward secrecy,1

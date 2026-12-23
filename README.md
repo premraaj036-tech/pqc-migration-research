@@ -11,7 +11,7 @@ and measures **what migration costs**.
 
 | Part | What | State |
 |---|---|---|
-| A | Migration readiness scanner: certificate keys, key exchange, risk scoring | working (v4) |
+| A | Migration readiness scanner: certificate keys, key exchange, risk scoring | working (v5) |
 | B | Primitive benchmark (RSA, ECDH, ML-KEM, hybrid, signatures), 5 runs on a laptop | done for one laptop; Raspberry Pi and TLS-level test planned |
 | C | Certificate chain size study (RSA/ECDSA vs ML-DSA) | planned |
 
@@ -33,15 +33,25 @@ which points to transient failures.
 
 ### 2. Key exchange: about half already negotiate a hybrid post-quantum group
 
-One TLS 1.3 handshake per host (OpenSSL 3.5.5), offering X25519MLKEM768 first and classical groups as fallback.
+Each host gets one TLS 1.3 handshake (OpenSSL 3.5.5) offering X25519MLKEM768 first and classical groups as fallback.
+If that fails, the scanner retries TLS 1.3 with default groups, then TLS 1.2, and records why in `kex_note`.
 
 | Negotiated key exchange | Hosts | Share of 52 |
 |---|---|---|
-| X25519MLKEM768 (hybrid post-quantum) | 27 | 51.9% |
-| X25519 | 12 | 23.1% |
-| ECDH P-256 | 5 | 9.6% |
-| ECDH P-384 | 1 | 1.9% |
-| TLS 1.3 not negotiated | 7 | 13.5% |
+| X25519MLKEM768 (hybrid post-quantum, TLS 1.3) | 27 | 51.9% |
+| X25519 (TLS 1.3) | 12 | 23.1% |
+| ECDH P-256 (TLS 1.3) | 5 | 9.6% |
+| ECDH P-384 (TLS 1.3) | 1 | 1.9% |
+| ECDH P-256 (TLS 1.2 only) | 5 | 9.6% |
+| X25519 (TLS 1.2 only) | 1 | 1.9% |
+| RSA key transport (TLS 1.2 only, no forward secrecy) | 1 | 1.9% |
+
+**Why the other 25 hosts are not hybrid:** 18 support TLS 1.3 but only offered a classical group; 7 do not support
+TLS 1.3 at all (practo.com, nhs.uk, mayoclinic.org, kotak.com, swiggy.com, mit.edu, stanford.edu). Hybrid ML-KEM groups
+exist only in TLS 1.3, so for those 7 the first migration step is enabling TLS 1.3. stanford.edu negotiated a cipher
+with plain RSA key transport (`AES128-GCM-SHA256`): a recorded session can be decrypted by anyone who later obtains
+the server's RSA key, with or without a quantum computer. In the first v4 run these 7 appeared as "TLS 1.3 not
+negotiated"; v5 found that they work fine on TLS 1.2.
 
 Hybrid key exchange by category (hosts negotiating a hybrid group / hosts scanned):
 banking 6/11, government 8/14, general 7/14, e-commerce 3/6, healthcare 3/7.

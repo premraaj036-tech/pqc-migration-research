@@ -80,6 +80,18 @@ def main(path):
         print("KEY EXCHANGE (negotiated group)\n", kex.to_string(index=False))
         n_h = int(ok["pq_hybrid"].sum())
         print(f"\nHybrid post-quantum key exchange: {n_h} of {len(ok)} hosts ({100 * n_h / len(ok):.1f}%)\n")
+
+        # Why are the other hosts not hybrid? (TLS 1.2 only, no handshake, classical TLS 1.3 ...)
+        if "kex_note" in ok.columns:
+            nh = ok[~ok["pq_hybrid"]].copy()
+            nh["kex_note"] = nh["kex_note"].fillna("").replace("", "TLS 1.3 works, classical group only")
+            why = nh.groupby(["kex_note"]).size().rename("hosts").reset_index().sort_values("hosts", ascending=False)
+            why.to_csv(os.path.join(out, "summary_nonhybrid_reasons.csv"), index=False)
+            print("WHY NOT HYBRID? (non-hybrid hosts by reason)\n", why.to_string(index=False), "\n")
+            odd = nh[nh["kex_group"].astype(str).str.startswith(("TLS1.2", "not_negotiated"))]
+            if len(odd):
+                print("HOSTS WITHOUT TLS 1.3 / UNPROBEABLE\n",
+                      odd[["host", "category", "kex_group", "kex_note"]].to_string(index=False), "\n")
     else:
         print("Key exchange was not probed (scan was run without OpenSSL >= 3.5).\n")
 
