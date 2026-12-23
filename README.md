@@ -68,3 +68,5 @@ Only scan hosts you are allowed to scan. The scanner performs one ordinary TLS h
 3. Part B: handshake time, bytes and CPU for RSA, ML-KEM-768 and X25519+ML-KEM-768 under packet loss and MTU limits, on a laptop and a Raspberry Pi.
 4. Part C: certificate chain size and the initial TCP congestion window.
 5. Replace secondary sources in the assumptions file with primary ones.
+
+![Sensitivity of HIGH-risk share to Z and Y](data/sensitivity.png)
