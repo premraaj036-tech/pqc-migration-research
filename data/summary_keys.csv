@@ -1,0 +1,5 @@
+key_algorithm,key_size_or_curve,hosts,share_pct
+RSA,2048,38,73.1
+ECC,secp256r1,12,23.1
+ECC,secp384r1,1,1.9
+RSA,4096,1,1.9
