@@ -1,0 +1,5 @@
+host,port,category,tls_version,cipher,key_algorithm,key_size_or_curve,signature_hash,cert_expires_in_days,quantum_vulnerable,X_shelf_life,Y_migration,Z_quantum_arrival,mosca_margin,risk,error
+iitd.ac.in,443,government,TLSv1.3,TLS_AES_256_GCM_SHA384,RSA,2048,sha256,73,True,25,5,10,20,HIGH,
+python.org,443,general,TLSv1.3,TLS_AES_128_GCM_SHA256,RSA,2048,sha256,53,True,2,2,10,-6,LOW,
+github.com,443,general,TLSv1.3,TLS_AES_128_GCM_SHA256,ECC,secp256r1,sha256,35,True,2,2,10,-6,LOW,
+wikipedia.org,443,general,TLSv1.3,TLS_AES_128_GCM_SHA256,ECC,secp256r1,sha384,70,True,2,2,10,-6,LOW,

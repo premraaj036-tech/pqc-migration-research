@@ -1,2 +1,4 @@
-# one host per line: host,category
-# example: example.com,general
+python.org,general
+github.com,general
+wikipedia.org,general
+iitd.ac.in,government
