@@ -62,7 +62,11 @@ def one_cell(sig, kex, files, runs, port):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--runs", type=int, default=30)
-    ap.add_argument("--out", default="data/netem_results.csv"); a = ap.parse_args()
+    ap.add_argument("--out", default="data/netem_results.csv")
+    ap.add_argument("--delays", default=",".join(map(str, DELAYS_MS)), help="one-way delays in ms, comma separated")
+    ap.add_argument("--losses", default=",".join(map(str, LOSSES_PCT)), help="loss percentages, comma separated")
+    a = ap.parse_args()
+    delays = [int(x) for x in a.delays.split(",")]; losses = [float(x) for x in a.losses.split(",")]
     cf = os.path.join(tempfile.gettempdir(), "cert_study_openssl.cnf")
     open(cf, "w").write(cc.MINIMAL_CONF); os.environ["OPENSSL_CONF"] = cf
     print("OpenSSL:", cc.sh("version").stdout.decode().strip())
@@ -75,14 +79,14 @@ def main():
             for sig in cc.SIGS:
                 key, leaf, inter, root, sizes, _ = cc.build_chain(d, sig)
                 chains[sig] = (key, leaf, inter, root)
-            for delay in DELAYS_MS:
-                for loss in LOSSES_PCT:
+            for delay in delays:
+                for loss in losses:
                     set_netem(delay, loss)
                     for sig in cc.SIGS:
                         for kex in cc.KEX:
                             t, fails = one_cell(sig, kex, chains[sig], a.runs, cc.free_port())
                             if not t: continue
-                            r = {"rtt_ms": 2 * delay, "loss_pct": loss, "signature": sig, "kex": kex,
+                            r = {"rtt_ms": 2 * delay, "loss_pct": int(loss) if float(loss).is_integer() else loss, "signature": sig, "kex": kex,
                                  "ok_runs": len(t), "failed_runs": fails,
                                  "median_ms": round(statistics.median(t), 1), "p90_ms": round(percentile(t, 90), 1),
                                  "min_ms": round(min(t), 1), "max_ms": round(max(t), 1)}

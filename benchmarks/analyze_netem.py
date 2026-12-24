@@ -43,21 +43,21 @@ print(tab1.to_string()); print(); print(tab2[tab2["loss %"] == 0].to_string(inde
 # ---- Figure: two panels ---------------------------------------------------
 plt.rcParams.update({"font.size": 10, "axes.edgecolor": INK, "text.color": INK, "axes.labelcolor": INK,
                      "xtick.color": INK, "ytick.color": INK})
-fig, axes = plt.subplots(1, 2, figsize=(11, 4.4), facecolor=SURF, sharey=False)
+fig, axes = plt.subplots(1, 3, figsize=(14, 4.4), facecolor=SURF)
 def panel(ax, rtt, loss, col, title):
     d = pivot(rtt, loss, col); x = range(len(SIGS)); w = 0.38
     top = max(d.max()) * 1.28; ax.set_ylim(0, top)
     b1 = ax.bar([i - w / 2 for i in x], d["X25519"], w - 0.04, color=BLUE, label="X25519 (classical)")
     b2 = ax.bar([i + w / 2 for i in x], d["X25519MLKEM768"], w - 0.04, color=ORANGE, label="X25519MLKEM768 (hybrid PQ)")
     for bars in (b1, b2):
-        for b in bars: ax.text(b.get_x() + b.get_width() / 2, b.get_height() + top * 0.012, f"{b.get_height():.0f}", ha="center", va="bottom", fontsize=8)
-    ax.set_xticks(list(x)); ax.set_xticklabels(SIGS, rotation=15); ax.set_title(title, loc="left", fontsize=10.5)
+        for b in bars: ax.text(b.get_x() + b.get_width() / 2, b.get_height() + top * 0.012, f"{b.get_height():.0f}", ha="center", va="bottom", fontsize=7.5)
+    ax.set_xticks(list(x)); ax.set_xticklabels(SIGS, rotation=20, fontsize=8.5); ax.set_title(title, loc="left", fontsize=10)
     ax.set_ylabel("ms"); ax.set_facecolor(SURF); ax.yaxis.set_major_locator(MaxNLocator(integer=True))
     ax.grid(axis="y", color=GRID, lw=0.8); ax.set_axisbelow(True)
-    for s in ("top", "right"): ax.spines[s].set_visible(False)
+    for s_ in ("top", "right"): ax.spines[s_].set_visible(False)
 rtt = 50
-panel(axes[0], rtt, 0, "median_ms", f"Median handshake time, RTT {rtt} ms, no loss")
-panel(axes[1], rtt, 3, "p90_ms", f"90th percentile, RTT {rtt} ms, 3% loss")
-axes[0].legend(frameon=False, loc="upper left")
+for ax, loss in zip(axes, (0, 1, 3)):
+    panel(ax, rtt, loss, "median_ms", f"Median handshake, RTT {rtt} ms, {loss}% loss")
+axes[0].legend(frameon=False, loc="upper left", fontsize=8.5)
 fig.tight_layout(); fig.savefig(os.path.join(out, "handshake_time.png"), dpi=160, facecolor=SURF)
 print("\nSaved paper_tables.md, handshake_time.png in", out)
